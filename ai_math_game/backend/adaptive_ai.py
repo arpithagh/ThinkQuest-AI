@@ -168,9 +168,15 @@ class AdaptiveAI:
                 'new_difficulty': current_difficulty
             }
     
-    def get_learning_insights(self, student_performance):
+    def get_learning_insights(self, student_performance, client=None, model_id=None):
         """
-        Generate learning insights and recommendations for students
+        Generate learning insights and recommendations for students.
+
+        Always returns the deterministic rule-based insights below. If an
+        AI `client` is supplied, an additional personalized insight is
+        appended on a best-effort basis (silently skipped on any failure
+        so this method never raises and never blocks on a slow/unavailable
+        AI provider).
         """
         insights = []
         
@@ -213,8 +219,35 @@ class AdaptiveAI:
                 insights.append("You're ready to try more medium difficulty challenges!")
             elif hard_questions > easy_questions + medium_questions:
                 insights.append("Excellent! You're tackling difficult problems successfully.")
-        
+
+        # Optional: one AI-personalized insight, added on top of the
+        # rule-based ones above. Never raises — falls back silently.
+        if client is not None:
+            ai_insight = self._generate_ai_insight(student_performance, client, model_id)
+            if ai_insight:
+                insights.append(ai_insight)
+
         return insights
+
+    def _generate_ai_insight(self, student_performance, client, model_id=None):
+        """Best-effort AI-generated insight. Returns None on any failure."""
+        try:
+            model_id = model_id or "gemini-3-flash-preview"
+            prompt = (
+                "You are a friendly math tutor reviewing a student's progress report. "
+                f"Overall accuracy: {student_performance.get('accuracy', 0):.0f}%. "
+                f"Average response time: {student_performance.get('avg_time', 0):.1f}s. "
+                f"Total questions answered: {student_performance.get('total_questions', 0)}. "
+                f"Per-operation stats: {student_performance.get('operation_stats', {})}. "
+                "Give ONE short, specific, encouraging sentence of insight a teacher could "
+                "show the student. Return only that sentence, nothing else."
+            )
+            response = client.models.generate_content(model=model_id, contents=prompt)
+            text = response.text.strip()
+            return text if text else None
+        except Exception as e:
+            print(f"[AdaptiveAI] AI insight generation skipped: {e}")
+            return None
     
     def predict_next_difficulty(self, student_performance, operation):
         """

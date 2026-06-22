@@ -219,7 +219,7 @@ def init_api_routes(question_generator, student_model, adaptive_ai, prompt_parse
             student_performance = student_model.get_student_performance(student_id)
             recent_performance = student_model.get_recent_performance(student_id, 10)
 
-            learning_insights = adaptive_ai.get_learning_insights(student_performance, client=client)
+            learning_insights = adaptive_ai.get_learning_insights(student_performance, client=client, model_id=MODEL_ID)
             personalized_recommendations = adaptive_ai.get_personalized_recommendations(student_performance)
             learning_score = adaptive_ai.calculate_learning_score(student_performance)
 
