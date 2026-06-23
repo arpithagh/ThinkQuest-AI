@@ -1,248 +1,184 @@
-AI-Driven Procedural Math Learning Game for Primary School Students
-🎮 Project Overview
-This is an interactive web-based math learning game designed for Class 1-5 students. The system uses Procedural Content Generation (PCG) to dynamically generate math questions and implements adaptive learning AI to adjust difficulty based on student performance.
+# 🎮 ThinkQuest AI
 
-🌟 Key Features
-🧩 Puzzle Game
-Multiple choice math questions
-Visual feedback for correct/incorrect answers
-Hint system for wrong answers
-Progressive difficulty levels
-🏃 Runner Game
-Fast-paced endless runner gameplay
-Prerequisites
-Python 3.8 or higher
-Modern web browser (Chrome, Firefox, Safari, Edge)
-Installation & Running
-Clone/Download the project
+**AI-driven, procedurally generated math learning games to help students practice and master math.**
 
-# Navigate to project directory
-cd ai_math_game
-Install Python dependencies
+ThinkQuest AI lets a teacher describe a game in plain English — *"Create a fast-paced runner game for multiplication with hard difficulty"* — and turns it into a playable, adaptive math game in seconds. Students play, the system silently tracks their mastery of each skill, and difficulty re-tunes itself in real time using a Bayesian Knowledge Tracing model and a trained Random Forest classifier — not just `if accuracy > 80` heuristics.
 
-pip install -r requirements.txt
-Initialize the database
+---
 
-cd database
-python init_db.py
-cd ..
-Start the server
+## ✨ Highlights
 
-cd backend
-python app.py
-Open the application
+- 🗣️ **Prompt-to-game generation** — an LLM (Groq Llama 3.3 70B, falling back to Gemini) parses a teacher's natural-language request into a structured game config (game type, operations, difficulty, theme, speed).
+- 🎲 **Procedural question generation** — unlimited questions for addition, subtraction, multiplication, division, comparison, and AI-generated word problems, plus an extended topic catalog covering fractions, decimals, percentages, algebra, trigonometry, geometry, calculus, statistics, and probability.
+- 🧠 **Real adaptive learning, not just thresholds** — a **Bayesian Knowledge Tracer** estimates per-skill mastery, and a **scikit-learn RandomForest** predicts the probability of a correct next answer; together they drive live difficulty adjustments.
+- ⚡ **Dual-layer difficulty engine** — a lightweight client-side engine adjusts pacing instantly during play, while the server-side ML model is the authoritative, persistent record used across sessions.
+- 🎮 **Five distinct game mechanics** sharing one backend: a grid-unlock puzzle, a lane-switching runner, a shooter, a quiz, and a Phaser-powered "Kangaroo Hop" game.
+- 👩‍🏫 **Live multiplayer sessions** — teachers generate a join code, students join from any device, and a real-time leaderboard updates as they play.
+- 📊 **Analytics dashboard** — accuracy trends, per-operation/difficulty breakdowns, daily activity heatmaps, and an AI-generated performance summary per student.
+- 🛟 **Graceful degradation everywhere** — every AI call (question generation, hints, reports, level design) has a deterministic, offline fallback if the LLM or ML stack is unavailable.
+- 🔒 **Anti-cheat by design** — correct answers are stripped server-side before being sent to the browser.
 
-Open your web browser
-Go to: http://localhost:5000
-That's it! The system is now running and ready to use.
+---
 
-🎯 How to Use
-For Teachers: Create Games with AI
-Open the Teacher Interface (http://localhost:5000)
-Type a natural language prompt describing your desired game:
-"Create a runner game to teach addition for Class 3 with medium difficulty and fast gameplay."
-Click "Generate Game Configuration"
-Review the generated configuration (game type, math topic, difficulty, etc.)
-Click "Play Game" to launch the generated game
-Example Prompts to Try:
-"Build a puzzle game for Class 1 subtraction with easy difficulty and space theme"
-"Make a runner game for Class 5 multiplication with hard difficulty and obstacles"
-"Design a puzzle game for Class 2 number comparison with medium difficulty and hints"
-For Students: Play the Games
-🧩 Puzzle Game
-Goal: Move your character from start to goal
-How: Click adjacent locked tiles to solve math problems
-Unlock: Correct answers unlock tiles and let you advance
-Strategy: Plan your path through the grid
-🏃 Runner Game
-Goal: Jump on correct answer platforms
-Controls: Press SPACE or click to jump
-Avoid: Red platforms (wrong answers)
-Survive: Keep jumping and don't fall!
-🏗️ Project Structure
+## 🕹️ The Games
+
+| Game | File | Mechanic |
+|---|---|---|
+| 🧩 Puzzle Quest | `puzzle_game.html` | Solve problems to unlock tiles and navigate a grid to the goal |
+| 🏃 Runner | `runner_game.html` | Switch lanes to land on the correct-answer gate |
+| 👽 Alien Blaster | `alien_blaster.html` | Shoot the correct answer before it gets away |
+| ❓ Quiz | `quiz_game.html` | Classic timed multiple-choice quiz |
+| 🦘 Kangaroo Hop | `kang.html` (Phaser 3) | Match shapes/answers as they scroll past |
+
+Each game pulls questions from the same backend, runs its own visual theme (space / ocean / jungle / fantasy / candy), and feeds answers back into the shared adaptive-learning pipeline.
+
+---
+
+## 🏗️ Architecture
+
+```
 ai_math_game/
-├── backend/                    # Python Flask server
-│   ├── app.py                 # Main Flask application
-│   ├── prompt_parser.py       # Natural language processing
-│   ├── math_pcg.py          # Procedural content generation
-│   ├── adaptive_ai.py        # Adaptive learning algorithms
-│   └── student_model.py     # Database operations
-├── frontend/                  # Web interface
-│   ├── teacher_prompt.html   # Teacher interface
-│   ├── puzzle_game.html     # Puzzle game page
-│   ├── runner_game.html     # Runner game page
-│   ├── puzzle_game.js      # Puzzle game logic
-│   ├── runner_game.js      # Runner game logic
-│   └── style.css          # Styling
-├── database/                 # SQLite database
-│   ├── init_db.py         # Database initialization
-│   └── students.db        # Student data (created automatically)
-├── requirements.txt         # Python dependencies
-├── README.md              # This file
-└── ACADEMIC_DOCUMENTATION.md  # Detailed academic explanations
-🧠 AI Features
-Prompt-Based Game Generation
-Natural Language Processing: Understands teacher descriptions
-Parameter Extraction: Identifies game type, class, topic, difficulty
-Configuration Generation: Creates structured game settings
-Validation: Ensures educational appropriateness
-Procedural Content Generation (PCG)
-Unlimited Questions: Generates unique math problems
-Intelligent Distractors: Creates plausible wrong answers
-Adaptive Layouts: Dynamic level generation
-Age-Appropriate: Content tailored to class levels
-Adaptive Learning AI
-Performance Tracking: Monitors accuracy and response time
-Difficulty Adjustment: Adapts to individual student level
-Personalized Paths: Custom learning experiences
-Analytics Dashboard: Detailed progress reports
-🎮 Game Features
-Puzzle Game: Math-Unlock System
-Grid-Based Movement: Navigate through tile grids
-Math-Controlled Progress: Solve problems to unlock tiles
-Character Animation: Visual feedback and movement
-Strategic Planning: Choose your path wisely
-Progressive Difficulty: Challenges increase as you advance
-Runner Game: Answer Platform System
-Canvas-Based Physics: Smooth jumping mechanics
-Dynamic Platforms: Math answers appear as platforms
-Risk-Reward Gameplay: Wrong answers have consequences
-Speed Progression: Game speeds up as you improve
-Visual Feedback: Clear success/failure indicators
-📊 Educational Impact
-Learning Benefits
-Increased Engagement: Gamification makes math fun
-Personalized Learning: AI adapts to each student
-Immediate Feedback: Instant response to answers
-Progress Tracking: Detailed performance analytics
-Self-Paced Learning: Students learn at their own speed
-Teacher Benefits
-Time Saving: Automated game creation
-Differentiated Instruction: Multiple difficulty levels
-Data-Driven Teaching: Performance insights
-Easy Integration: Works with existing curriculum
-No Technical Skills: Natural language prompts
-🔧 Technical Details
-Backend Technologies
-Python 3.8+: Server-side logic
-Flask: Web framework and API server
-SQLite: Lightweight database for student data
-JSON: Data interchange format
-Frontend Technologies
-HTML5: Semantic structure
-CSS3: Responsive design and animations
-JavaScript ES6+: Game logic and interactivity
-Canvas API: 2D graphics for runner game
-API Endpoints
-POST /api/parse_prompt - Parse natural language prompts
-POST /api/generate_game - Generate game from configuration
-POST /api/generate_question - Create math questions
-POST /api/submit_answer - Submit student answers
-GET /api/get_prompt_examples - Get example prompts
-🧪 Testing the System
-Test the Prompt Parser
-Go to http://localhost:5000
-Enter a prompt like: "Create a puzzle game for Class 2 addition with easy difficulty"
-Click "Generate Game Configuration"
-Review the parsed configuration
-Click "Play Puzzle Game" to test
-Test the Puzzle Game
-Generate and launch a puzzle game
-Click on a locked tile adjacent to your character
-Solve the math problem that appears
-Watch your character move to the unlocked tile
-Try to reach the goal (🏁)
-Test the Runner Game
-Generate and launch a runner game
-Click "Start Game"
-Press SPACE or click to jump
-Try to land on green platforms (correct answers)
-Avoid red platforms (wrong answers)
-Test Different Configurations
-Try these prompts to test different features:
+├── backend/
+│   ├── app.py                  # Flask entry point, SQLite session stores, blueprint wiring
+│   ├── ai_client.py             # Unified Groq → Gemini → local-fallback AI client
+│   ├── prompt_parser.py         # Natural-language prompt → structured game config
+│   ├── math_pcg.py              # Procedural math question generator
+│   ├── student_model.py         # SQLite-backed student/performance data layer
+│   ├── adaptive_ai.py           # Difficulty orchestration (ML-first, rule-based fallback)
+│   ├── ml_adaptive.py           # Bayesian Knowledge Tracing + RandomForest predictor
+│   ├── models/                  # Trained model artifacts (performance_model.pkl)
+│   └── routes/
+│       ├── api_routes.py        # Question/answer/report/analytics endpoints
+│       └── session_routes.py    # Multiplayer session create/join/stats/end
+├── frontend/
+│   ├── teacher_prompt.html      # Teacher dashboard: topic picker, game launcher, live session UI
+│   ├── puzzle_game.html/js
+│   ├── runner_game.html/js
+│   ├── alien_blaster.html
+│   ├── quiz_game.html
+│   ├── kang.html + kang_game.js (Phaser 3)
+│   ├── adaptive_difficulty.js   # Shared client-side DDA engine
+│   ├── question_fallback.js     # Offline question generator (used if API is unreachable)
+│   ├── session_join.html        # Student join screen
+│   ├── analytics_dashboard.html # Teacher analytics
+│   └── style.css / kangaroo.css
+├── database/
+│   └── init_db.py               # Creates students.db (students, performance, difficulty_tracking)
+├── ACADEMIC_DOCUMENTATION_NEW.md
+└── requirements.txt
+```
 
-"Create a runner game to teach subtraction for Class 4 with hard difficulty"
-"Build a puzzle game for Class 1 number comparison with easy difficulty and hints"
-"Make a runner game for Class 5 division with medium speed and ocean theme"
-"Design a puzzle game for Class 3 multiplication with progressive difficulty"
-🐛 Troubleshooting
-Common Issues
-Server won't start:
+### How a session flows
 
-Check Python version (3.8+ required)
-Install dependencies: pip install -r requirements.txt
-Check if port 5000 is available
-Games not loading:
+1. **Teacher** picks a topic or writes a prompt → `PromptParser` (LLM) builds a game config, enriched with theme assets and speed presets.
+2. **Launch Session** creates a 6-character join code, persisted in SQLite (`GameSessionStore`).
+3. **Students** join via `session_join.html` with the code + their name; a stable `student_id` is generated and registered.
+4. **In-game loop**: `generate_question` → server picks current difficulty → `MathQuestionGenerator` produces a question (correct answer stripped before sending) → student answers → `submit_answer` records the result, runs the adaptive model, and updates difficulty for next time.
+5. **Adaptive difficulty** runs on two layers simultaneously:
+   - **Client** (`adaptive_difficulty.js`): a rolling score of accuracy/speed/streak adjusts pacing instantly, question to question.
+   - **Server** (`ml_adaptive.py`): a Bayesian Knowledge Tracer updates per-skill mastery, and a RandomForest predicts next-question success — together they decide whether to persist a difficulty change.
+6. **Teacher dashboard** polls `session_stats` for a live leaderboard; **analytics dashboard** queries the full performance history for deeper reporting.
 
-Check browser console for errors (F12 → Console)
-Ensure server is running
-Try refreshing the page
-Database errors:
+---
 
-Run python database/init_db.py to initialize database
-Check write permissions in database folder
-Prompt parsing issues:
+## 🧠 The Adaptive Learning Model
 
-Use clear, specific language in prompts
-Include class level (1-5) and math topic
-Check example prompts for reference
-Getting Help
-Check the browser console for error messages
-Review the academic documentation for detailed explanations
-Test with example prompts first
-Ensure all dependencies are installed correctly
-📈 Performance Metrics
-System Performance
-Question Generation: < 100ms per question
-API Response Time: < 200ms average
-Content Variety: Unlimited unique questions
-Scalability: Supports multiple concurrent users
-Learning Analytics
-Accuracy Tracking: Real-time performance monitoring
-Progress Visualization: Learning dashboards
-Adaptation Effectiveness: Difficulty optimization
-Engagement Metrics: Time on task, completion rates
-🔮 Future Enhancements
-Planned Features
-Multiplayer Support: Collaborative learning games
-Voice Control: Hands-free gameplay options
-AR/VR Integration: Immersive learning experiences
-Advanced Analytics: Predictive learning insights
-Curriculum Alignment: Standards mapping
-Research Opportunities
-Learning Effectiveness Studies: Controlled experiments
-AI Enhancement: Machine learning for content generation
-Cross-Subject Expansion: Science, language arts games
-Accessibility Improvements: Support for diverse learners
-📚 Academic Resources
-Documentation
-ACADEMIC_DOCUMENTATION.md: Detailed academic explanations
-Code Comments: Inline documentation throughout
-API Documentation: Endpoint descriptions and examples
-Research Foundations
-Constructivist Learning: Active knowledge construction
-Cognitive Load Theory: Optimal challenge levels
-Flow Theory: Engagement and motivation
-Adaptive Learning: Personalized education
-Q1: How does the Procedural Content Generation work in this system?
-Answer: The PCG system dynamically generates math questions based on the student's class level, current difficulty, and selected operation. It uses predefined templates and randomization within educational constraints to create appropriate questions, ensuring variety while maintaining learning objectives.
+- **Bayesian Knowledge Tracing (Corbett & Anderson, 1994)** — for each `(student, operation)` pair, tracks `P(know)` using four parameters: prior knowledge, learning rate, guess probability, and slip probability. Updated via Bayes' rule after every answer.
+- **RandomForestClassifier (scikit-learn)** — trained on 5,000 synthetic student trajectories, predicts `P(correct on next question)` from 8 features: rolling accuracy, average response time, current streak, total questions answered, difficulty level, BKT mastery, recent accuracy, and time trend.
+- **Decision rule**: mastery ≥ 0.60 *and* `P(correct)` ≥ 0.65 → promote difficulty. Mastery < 0.35 *and* `P(correct)` < 0.40 → demote. Otherwise maintain.
+- **Fallback**: if scikit-learn / the trained model is unavailable, the system automatically drops to simple accuracy/response-time thresholds (`accuracy ≥ 80%` → increase, `≤ 50%` → decrease).
 
-Q2: Explain the adaptive learning algorithm.
-Answer: The adaptive learning algorithm tracks student performance metrics including accuracy, response time, and consistency. Based on thresholds (e.g., >80% accuracy for difficulty increase, <40% for decrease), it automatically adjusts the difficulty level to maintain optimal challenge and engagement.
+---
 
-Q3: What database design patterns are used?
-Answer: The system uses a relational database design with three main tables: Students (user information), Performance (detailed attempt tracking), and Difficulty Tracking (adaptive state management). This normalized approach ensures data integrity and efficient querying.
+## 🚀 Getting Started
 
-Q4: How is the frontend-backend communication handled?
-Answer: The system uses RESTful API endpoints with JSON for data exchange. CORS is enabled for cross-origin requests, and the frontend uses the Fetch API for asynchronous communication, ensuring responsive user experience.
+### Prerequisites
+- Python 3.8+
+- A modern browser (Chrome, Firefox, Safari, Edge)
+- *(Optional)* a Groq or Gemini API key for AI-generated questions, hints, and reports — the system runs fully offline otherwise, using deterministic fallbacks
 
-Q5: What makes this system educational effective?
-Answer: The system combines gamification elements with personalized learning paths, immediate feedback, and comprehensive analytics. The adaptive difficulty ensures students are always challenged at their appropriate level, maximizing learning efficiency.
+### Installation
 
-📄 License
-This project is created for educational purposes. Feel free to use, modify, and distribute for learning and teaching.
+```bash
+# 1. Clone the repo
+git clone https://github.com/arpithagh/ThinkQuest-AI.git
+cd ThinkQuest-AI/ai_math_game
 
-👥 Contributors
-This project was developed as a demonstration of AI-driven educational technology and procedural content generation in learning systems.
+# 2. Install dependencies
+pip install -r requirements.txt
 
-Happy Learning! 🎓🎮
+# 3. (Optional) configure AI provider
+echo "GROQ_API_KEY=your_key_here" > backend/.env
+# or: echo "GEMINI_API_KEY=your_key_here" > backend/.env
+
+# 4. Initialize the database
+cd database && python init_db.py && cd ..
+
+# 5. Start the server
+cd backend && python app.py
+```
+
+Then open **http://localhost:5000** in your browser.
+
+---
+
+## 🎯 Usage
+
+### For Teachers
+1. Open the dashboard at `http://localhost:5000`.
+2. Pick a topic/subtopic, or type a prompt like:
+   > *"Build a relaxed ocean-themed puzzle for practicing addition and subtraction"*
+3. Choose **Quick Test** to play solo, or **Launch Session** to get a shareable join code and watch a live leaderboard as students play.
+
+### For Students
+- Join a session at `session_join.html?code=XXXXXX`, or open a game link directly.
+- Play any of the five games — questions adapt to your performance automatically.
+
+### Example Prompts to Try
+- *"Division practice in a Space theme with fast gameplay and no hints"*
+- *"Fast-paced runner game for multiplication and division practice with adaptive difficulty"*
+- *"Create a fast-paced kangaroo game for addition and subtraction"*
+
+---
+
+## 🔌 API Overview
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/parse_prompt` | Parse a teacher's natural-language prompt into a game config |
+| `POST /api/create_session` / `GET /api/get_session/<id>` | Multiplayer session lifecycle |
+| `POST /api/join_session` | Student joins a session |
+| `POST /api/generate_question` | Get the next question (answer never sent to client) |
+| `POST /api/submit_answer` | Submit an answer, trigger adaptive difficulty update |
+| `GET /api/session_stats/<id>` | Live leaderboard for the teacher dashboard |
+| `POST /api/ai_hint` / `POST /api/ai_report` | AI-generated hints and post-game feedback |
+| `GET /api/analytics/<student_id>` | Full performance analytics for a student |
+| `GET /api/analytics/all_students` | Class-wide leaderboard |
+
+---
+
+## 🛠️ Tech Stack
+
+**Backend:** Python · Flask · Flask-CORS · SQLite · scikit-learn · joblib · Groq / Gemini APIs
+**Frontend:** HTML5 · CSS3 · JavaScript (ES6+) · Canvas API · Phaser 3
+**AI/ML:** Bayesian Knowledge Tracing · RandomForest classifier · LLM-based prompt parsing & content generation
+
+---
+
+## 🔮 Roadmap
+
+- [ ] Multiplayer-safe database (move beyond SQLite for concurrent classroom sessions)
+- [ ] Unit tests for the BKT/RandomForest adaptive logic
+- [ ] Reconcile client-side vs. server-side difficulty signals into a single source of truth
+- [ ] Curriculum-standard alignment and exportable progress reports
+- [ ] Voice control / accessibility improvements
+
+---
+
+## 📄 License
+
+Created for educational purposes. Feel free to use, modify, and distribute for learning and teaching.
+
+---
+
+Happy learning! 🎓
